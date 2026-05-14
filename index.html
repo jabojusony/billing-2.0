@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing App</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f2f2f2;
+}
+
+.header{
+background:#111;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+font-size:24px;
+font-weight:bold;
+}
+
+.container{
+display:flex;
+height:92vh;
+}
+
+.left-home{
+width:40%;
+background:white;
+padding:20px;
+}
+
+.right-home{
+width:60%;
+padding:20px;
+overflow:auto;
+}
+
+.customer-box{
+background:white;
+padding:15px;
+margin-bottom:10px;
+border-radius:10px;
+cursor:pointer;
+font-size:18px;
+}
+
+.customer-box:hover{
+background:#e8e8e8;
+}
+
+.billing-page{
+display:none;
+width:100%;
+height:100%;
+}
+
+.left{
+width:40%;
+background:white;
+padding:15px;
+overflow:auto;
+}
+
+.right{
+width:60%;
+padding:15px;
+overflow:auto;
+}
+
+.item{
+background:#ececec;
+padding:18px;
+margin-bottom:12px;
+border-radius:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+cursor:pointer;
+}
+
+.cart-item{
+background:white;
+padding:12px;
+margin-bottom:10px;
+border-radius:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+button{
+border:none;
+padding:10px 15px;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+margin:3px;
+}
+
+.qty-btn{
+background:#2196F3;
+color:white;
+}
+
+.bill-btn{
+width:100%;
+background:green;
+color:white;
+padding:15px;
+font-size:20px;
+margin-top:20px;
+}
+
+.total{
+font-size:28px;
+font-weight:bold;
+margin-top:20px;
+}
+
+.popup{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+.popup-content{
+background:white;
+padding:30px;
+border-radius:15px;
+width:320px;
+text-align:center;
+}
+
+.pay-btn{
+width:100%;
+margin-top:15px;
+background:#111;
+color:white;
+}
+
+.settings-btn{
+background:white;
+color:black;
+}
+
+.delete-btn{
+background:red;
+color:white;
+}
+
+.back-btn{
+background:orange;
+color:white;
+margin-bottom:15px;
+}
+
+.success{
+font-size:32px;
+font-weight:bold;
+color:green;
+}
+
+.qr{
+width:220px;
+height:220px;
+margin:auto;
+display:block;
+object-fit:contain;
+}
+
+input{
+width:90%;
+padding:12px;
+margin-top:10px;
+font-size:16px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<div>
+Billing App
+</div>
+
+<button class="settings-btn"
+onclick="openSettings()">
+Settings
+</button>
+
+</div>
+
+<!-- MODE PAGE -->
+
+<div id="modePage"
+style="
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+gap:20px;
+">
+
+<h1>Select Mode</h1>
+
+<button
+onclick="enterMode('day')"
+style="
+background:orange;
+color:white;
+padding:20px 40px;
+font-size:24px;
+">
+DAY MODE
+</button>
+
+<button
+onclick="enterMode('night')"
+style="
+background:black;
+color:white;
+padding:20px 40px;
+font-size:24px;
+">
+NIGHT MODE
+</button>
+
+</div>
+
+<!-- HOME PAGE -->
+
+<div class="container"
+id="homePage"
+style="display:none;">
+
+<div class="left-home">
+
+<h2>Customer Name</h2>
+
+<input type="text"
+id="customerInput"
+placeholder="Enter Customer Name">
+
+<br><br>
+
+<button onclick="addCustomer()">
+Create Customer
+</button>
+
+<br><br>
+
+<button
+onclick="backToModeSelection()"
+style="
+background:black;
+color:white;
+">
+Back To Modes
+</button>
+
+</div>
+
+<div class="right-home">
+
+<h2 id="modeTitle">
+Customers
+</h2>
+
+<div id="customerList"></div>
+
+</div>
+
+</div>
+
+<!-- BILLING PAGE -->
+
+<div class="billing-page"
+id="billingPage">
+
+<div class="container">
+
+<div class="left">
+
+<h2>Items</h2>
+
+<div id="itemsList"></div>
+
+</div>
+
+<div class="right">
+
+<button class="back-btn"
+onclick="goHome()">
+Home
+</button>
+
+<button class="back-btn"
+onclick="goToModePage()"
+style="background:black;">
+Modes
+</button>
+
+<h1 id="customerTitle"></h1>
+
+<div id="cart"></div>
+
+<div class="total"
+id="total">
+Total: Rs.0
+</div>
+
+<button class="bill-btn"
+onclick="openPayment()">
+BILL
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- SETTINGS PAGE -->
+
+<div id="settingsPage"
+style="display:none; padding:20px;">
+
+<button class="back-btn"
+onclick="closeSettingsPage()">
+Back
+</button>
+
+<h1>Settings</h1>
+
+<h2>Add Item</h2>
+
+<input type="text"
+id="itemName"
+placeholder="Item Name">
+
+<br><br>
+
+<input type="number"
+id="itemPrice"
+placeholder="Item Price">
+
+<br><br>
+
+<button onclick="addNewItem()">
+Add Item
+</button>
+
+<h2 style="margin-top:40px;">
+Edit Items
+</h2>
+
+<div id="settingsItems"></div>
+
+<br><br>
+
+<button onclick="downloadData()">
+Download Paid Data PDF
+</button>
+
+<br><br>
+
+<button onclick="resetPaidData()"
+style="background:red; color:white;">
+Reset Paid Data
+</button>
+
+</div>
+
+<!-- PAYMENT -->
+
+<div class="popup"
+id="paymentPopup">
+
+<div class="popup-content">
+
+<h2>Total Bill</h2>
+
+<h1 id="popupTotal">
+Rs.0
+</h1>
+
+<button class="pay-btn"
+onclick="showCashPopup()">
+Cash
+</button>
+
+<button class="pay-btn"
+onclick="showQRPopup()">
+Online
+</button>
+
+</div>
+
+</div>
+
+<!-- CASH -->
+
+<div class="popup"
+id="cashPopup">
+
+<div class="popup-content">
+
+<h2>Cash Payment</h2>
+
+<h1 id="cashTotal">
+Rs.0
+</h1>
+
+<button class="pay-btn"
+onclick="paymentSuccess()">
+Paid
+</button>
+
+</div>
+
+</div>
+
+<!-- QR -->
+
+<div class="popup"
+id="qrPopup">
+
+<div class="popup-content">
+
+<h2>Scan QR</h2>
+
+<img class="qr"
+id="qrImage"
+src="">
+
+<h2 id="qrTotal">
+Rs.0
+</h2>
+
+<button class="pay-btn"
+onclick="paymentSuccess()">
+Paid
+</button>
+
+</div>
+
+</div>
+
+<!-- SUCCESS -->
+
+<div class="popup"
+id="successPopup">
+
+<div class="popup-content">
+
+<div class="success">
+SUCCESS
+</div>
+
+<br>
+
+<h2>Payment Completed</h2>
+
+<button class="pay-btn"
+onclick="closeSuccess()">
+Done
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let currentMode = "day";
+
+let currentCustomer = "";
+
+function getModeKey(key){
+return currentMode + "_" + key;
+}
+
+let customers = [];
+let customerCarts = {};
+let cart = [];
+let paidHistory = [];
+let items = [];
+
+function loadModeData(){
+
+customers =
+JSON.parse(localStorage.getItem(
+getModeKey("customers")
+)) || [];
+
+customerCarts =
+JSON.parse(localStorage.getItem(
+getModeKey("customerCarts")
+)) || {};
+
+paidHistory =
+JSON.parse(localStorage.getItem(
+getModeKey("paidHistory")
+)) || [];
+
+items =
+JSON.parse(localStorage.getItem(
+getModeKey("items")
+)) || [
+
+{name:"Burger",price:120},
+{name:"Pizza",price:250},
+{name:"Coke",price:40},
+{name:"Fries",price:90}
+
+];
+
+renderCustomers();
+renderItems();
+}
+
+function saveAllData(){
+
+localStorage.setItem(
+getModeKey("customers"),
+JSON.stringify(customers)
+);
+
+localStorage.setItem(
+getModeKey("customerCarts"),
+JSON.stringify(customerCarts)
+);
+
+localStorage.setItem(
+getModeKey("paidHistory"),
+JSON.stringify(paidHistory)
+);
+
+localStorage.setItem(
+getModeKey("items"),
+JSON.stringify(items)
+);
+}
+
+function switchMode(mode){
+
+currentMode = mode;
+
+loadModeData();
+}
+
+function enterMode(mode){
+
+switchMode(mode);
+
+document.getElementById("modePage").style.display =
+"none";
+
+document.getElementById("homePage").style.display =
+"flex";
+
+document.getElementById("modeTitle").innerHTML =
+mode.toUpperCase() + " MODE CUSTOMERS";
+}
+
+function backToModeSelection(){
+
+document.getElementById("homePage").style.display =
+"none";
+
+document.getElementById("billingPage").style.display =
+"none";
+
+document.getElementById("settingsPage").style.display =
+"none";
+
+document.getElementById("modePage").style.display =
+"flex";
+}
+
+function addCustomer(){
+
+let name =
+document.getElementById("customerInput").value;
+
+if(name == "") return;
+
+customers.push(name);
+
+customerCarts[name] = [];
+
+renderCustomers();
+
+saveAllData();
+
+document.getElementById("customerInput").value = "";
+}
+
+function renderCustomers(){
+
+let list =
+document.getElementById("customerList");
+
+list.innerHTML = "";
+
+customers.forEach(customer=>{
+
+let total = 0;
+
+(customerCarts[customer] || []).forEach(item=>{
+
+total += item.price * item.qty;
+
+});
+
+list.innerHTML += `
+
+<div class="customer-box"
+onclick="openCustomer('${customer}')">
+
+<b>${customer}</b>
+
+<br>
+
+Total : Rs.${total}
+
+</div>
+
+`;
+
+});
+}
+
+function openCustomer(name){
+
+currentCustomer = name;
+
+document.getElementById("homePage").style.display =
+"none";
+
+document.getElementById("billingPage").style.display =
+"block";
+
+document.getElementById("customerTitle").innerHTML =
+name;
+
+cart = customerCarts[name] || [];
+
+updateCart();
+}
+
+function goHome(){
+
+customerCarts[currentCustomer] = cart;
+
+saveAllData();
+
+renderCustomers();
+
+document.getElementById("billingPage").style.display =
+"none";
+
+document.getElementById("homePage").style.display =
+"flex";
+}
+
+function goToModePage(){
+
+document.getElementById("billingPage").style.display =
+"none";
+
+document.getElementById("homePage").style.display =
+"none";
+
+document.getElementById("settingsPage").style.display =
+"none";
+
+document.getElementById("modePage").style.display =
+"flex";
+}
+
+function renderItems(){
+
+let list =
+document.getElementById("itemsList");
+
+list.innerHTML = "";
+
+items.forEach((item,index)=>{
+
+list.innerHTML += `
+
+<div class="item"
+onclick="addItem('${item.name}',${item.price})">
+
+<div>
+${item.name} - Rs.${item.price}
+</div>
+
+</div>
+
+`;
+
+});
+}
+
+function renderSettingsItems(){
+
+let list =
+document.getElementById("settingsItems");
+
+list.innerHTML = "";
+
+items.forEach((item,index)=>{
+
+list.innerHTML += `
+
+<div class="item">
+
+<div>
+${item.name} - Rs.${item.price}
+</div>
+
+<button class="delete-btn"
+onclick="deleteItem(${index})">
+Delete
+</button>
+
+</div>
+
+`;
+
+});
+}
+
+function addNewItem(){
+
+let name =
+document.getElementById("itemName").value;
+
+let price =
+document.getElementById("itemPrice").value;
+
+if(name && price){
+
+items.push({
+name:name,
+price:Number(price)
+});
+
+renderItems();
+renderSettingsItems();
+
+saveAllData();
+
+document.getElementById("itemName").value = "";
+document.getElementById("itemPrice").value = "";
+}
+}
+
+function deleteItem(index){
+
+items.splice(index,1);
+
+renderItems();
+renderSettingsItems();
+
+saveAllData();
+}
+
+function addItem(name,price){
+
+let found =
+cart.find(item => item.name === name);
+
+if(found){
+
+found.qty++;
+
+}else{
+
+cart.push({
+name:name,
+price:price,
+qty:1
+});
+}
+
+customerCarts[currentCustomer] = cart;
+
+saveAllData();
+
+updateCart();
+}
+
+function increase(index){
+
+cart[index].qty++;
+
+customerCarts[currentCustomer] = cart;
+
+saveAllData();
+
+updateCart();
+}
+
+function decrease(index){
+
+if(cart[index].qty > 1){
+
+cart[index].qty--;
+
+}else{
+
+cart.splice(index,1);
+}
+
+customerCarts[currentCustomer] = cart;
+
+saveAllData();
+
+updateCart();
+}
+
+function updateCart(){
+
+let cartDiv =
+document.getElementById("cart");
+
+cartDiv.innerHTML = "";
+
+let total = 0;
+
+cart.forEach((item,index)=>{
+
+total += item.price * item.qty;
+
+cartDiv.innerHTML += `
+
+<div class="cart-item">
+
+<div>
+<b>${item.name}</b><br>
+Rs.${item.price}
+</div>
+
+<div>
+
+<button class="qty-btn"
+onclick="decrease(${index})">-</button>
+
+${item.qty}
+
+<button class="qty-btn"
+onclick="increase(${index})">+</button>
+
+</div>
+
+<div>
+Rs.${item.price * item.qty}
+</div>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("total").innerHTML =
+"Total: Rs." + total;
+}
+
+function getTotal(){
+
+let total = 0;
+
+cart.forEach(item=>{
+total += item.price * item.qty;
+});
+
+return total;
+}
+
+function generateDynamicQR(){
+
+let total = getTotal();
+
+let upiLink =
+`upi://pay?pa=sonnyjaboju@oksbi&pn=Sony&am=${total}&cu=INR`;
+
+let qrURL =
+"https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+encodeURIComponent(upiLink);
+
+document.getElementById("qrImage").src =
+qrURL;
+}
+
+function openPayment(){
+
+document.getElementById("paymentPopup").style.display =
+"flex";
+
+document.getElementById("popupTotal").innerHTML =
+"Rs." + getTotal();
+}
+
+function showCashPopup(){
+
+document.getElementById("paymentPopup").style.display =
+"none";
+
+document.getElementById("cashPopup").style.display =
+"flex";
+
+document.getElementById("cashTotal").innerHTML =
+"Rs." + getTotal();
+}
+
+function showQRPopup(){
+
+document.getElementById("paymentPopup").style.display =
+"none";
+
+document.getElementById("qrPopup").style.display =
+"flex";
+
+document.getElementById("qrTotal").innerHTML =
+"Rs." + getTotal();
+
+generateDynamicQR();
+}
+
+function paymentSuccess(){
+
+document.getElementById("cashPopup").style.display =
+"none";
+
+document.getElementById("qrPopup").style.display =
+"none";
+
+paidHistory.push({
+
+customer:currentCustomer,
+
+items:cart.map(item =>
+item.name + " x" + item.qty).join(", "),
+
+total:getTotal()
+
+});
+
+customers =
+customers.filter(c => c !== currentCustomer);
+
+delete customerCarts[currentCustomer];
+
+saveAllData();
+
+renderCustomers();
+
+document.getElementById("successPopup").style.display =
+"flex";
+}
+
+function closeSuccess(){
+
+document.getElementById("successPopup").style.display =
+"none";
+
+cart = [];
+
+updateCart();
+
+goHome();
+}
+
+function openSettings(){
+
+document.getElementById("homePage").style.display =
+"none";
+
+document.getElementById("billingPage").style.display =
+"none";
+
+document.getElementById("settingsPage").style.display =
+"block";
+
+renderSettingsItems();
+}
+
+function closeSettingsPage(){
+
+document.getElementById("settingsPage").style.display =
+"none";
+
+document.getElementById("homePage").style.display =
+"flex";
+}
+
+function downloadData(){
+
+let date =
+new Date().toLocaleDateString();
+
+let printWindow =
+window.open('', '', 'width=900,height=700');
+
+let html = `
+
+<html>
+
+<head>
+
+<title>Sales Report</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:20px;
+}
+
+h1{
+text-align:center;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th, td{
+border:1px solid black;
+padding:10px;
+text-align:left;
+font-size:14px;
+}
+
+th{
+background:#f2f2f2;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>${currentMode.toUpperCase()} MODE SALES REPORT</h1>
+
+<h3>Date : ${date}</h3>
+
+<table>
+
+<tr>
+<th>Customer</th>
+<th>Items</th>
+<th>Total</th>
+</tr>
+
+`;
+
+paidHistory.forEach(order=>{
+
+html += `
+
+<tr>
+<td>${order.customer}</td>
+<td>${order.items}</td>
+<td>Rs.${order.total}</td>
+</tr>
+
+`;
+
+});
+
+html += `
+
+</table>
+
+<script>
+
+window.onload = function(){
+
+setTimeout(function(){
+
+window.print();
+
+}, 500);
+
+}
+
+<\/script>
+
+</body>
+
+</html>
+
+`;
+
+printWindow.document.open();
+
+printWindow.document.write(html);
+
+printWindow.document.close();
+}
+
+function resetPaidData(){
+
+let confirmReset =
+confirm("Delete all paid data?");
+
+if(confirmReset){
+
+paidHistory = [];
+
+saveAllData();
+
+alert("Paid data cleared");
+}
+}
+
+</script>
+
+</body>
+</html>
